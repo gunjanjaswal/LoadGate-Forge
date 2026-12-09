@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 7.4+">
   <img src="https://img.shields.io/badge/Tested%20up%20to-7.2-21759B?logo=wordpress&logoColor=white" alt="Tested up to 7.2">
   <img src="https://img.shields.io/badge/License-GPLv2%2B-3DA639?logo=gnu&logoColor=white" alt="License GPLv2+">
-  <img src="https://img.shields.io/badge/version-1.1.1-brightgreen" alt="Version 1.1.1">
+  <img src="https://img.shields.io/badge/version-1.2.0-brightgreen" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/admin-never%20touched-blue" alt="Admin never touched">
 </p>
 
@@ -22,6 +22,10 @@ Most sites carry a few plugins that only matter on one or two pages: a form buil
 
 LoadGate Forge lets you say "don't load this plugin on these URLs." On a matching request the plugin is taken out of the active list before it loads, so its PHP never runs there. Everywhere else, it works exactly as before.
 
+You can also flip it around. A "Load only on matching URLs" rule keeps a plugin on the few URLs that need it and switches it off on every other front-end page, which is easier than listing every page where it should sit out. If a plugin has a "Do not load" rule and a "Load only" rule, the "Do not load" rule wins, so "only under `/shop/`, but not on `/shop/cart/`" works.
+
+Each rule can also target a device: any device, mobile only, or desktop only. That's handy for a heavy slider or chat widget you only want on one of them.
+
 ## How it works (and an honest limit)
 
 To stop a plugin from loading, the decision has to be made *before* WordPress loads plugins, through the `option_active_plugins` filter. Only a **must-use plugin** runs early enough for that, so LoadGate Forge installs a small loader into `wp-content/mu-plugins/` on activation and removes it on deactivation.
@@ -37,6 +41,7 @@ The loader bails out completely for anything that isn't a plain front-end page v
 | The admin area (`/wp-admin/`) |
 | The login screen |
 | REST API calls (`/wp-json/`) |
+| AJAX requests |
 | Cron and WP-CLI |
 | Any non-GET request |
 
@@ -46,8 +51,8 @@ So even a rule that matches everything can't touch your dashboard, and LoadGate 
 
 **From your dashboard**
 
-1. Download this repository as a ZIP.
-2. **Plugins → Add New → Upload Plugin**, choose the ZIP, install and activate.
+1. Go to **Plugins → Add New** and search for LoadGate Forge, or download it from [WordPress.org](https://wordpress.org/plugins/loadgate-forge/) or as a ZIP of this repository.
+2. If you downloaded a ZIP, use **Plugins → Add New → Upload Plugin**, then install and activate.
 
 **Manually**
 
@@ -59,16 +64,17 @@ Either way, activation installs the loader into `wp-content/mu-plugins/`. Then o
 ## How to use it
 
 1. Open **Settings → LoadGate Forge**.
-2. In the blank rule, choose how to match (contains / starts with / is exactly) and type the URL path, for example `/contact/`.
-3. Tick the plugins that should not load on that URL.
-4. Save. Fill in the next blank rule to add another.
-5. Visit the URL and check the page still works. To undo, tick "Remove this rule" and save, or use the master switch.
+2. In the blank rule, pick the rule type: "Do not load on matching URLs" or "Load only on matching URLs".
+3. Choose how to match (contains / starts with / is exactly) and type the URL path, for example `/contact/`. Pick a device too if you want: any device, mobile only, or desktop only.
+4. Tick the plugins the rule applies to.
+5. Save. Fill in the next blank rule to add another.
+6. Visit the URL and check the page still works. To undo, tick "Remove this rule when I save" and save, or use the master switch.
 
-> Disabling a plugin that actually renders a page will break that page. Always test the URL after saving.
+> Disabling a plugin that actually renders a page will break that page. Always test the URL after saving. Be extra careful with "Load only" rules: a typo in the path takes the plugin off almost the whole site.
 
 ## Requirements
 
-- WordPress 6.3 or newer
+- WordPress 6.3 or newer (tested up to 7.2)
 - PHP 7.4 or newer
 - `wp-content/mu-plugins/` writable (created automatically if missing)
 - Single-site installs (multisite not supported yet)
@@ -79,7 +85,9 @@ Either way, activation installs the loader into `wp-content/mu-plugins/`. Then o
 
 ## Changelog
 
-The full changelog lives in [`readme.txt`](readme.txt). Recent releases:
+### 1.2.0
+- New: "Load only on matching URLs" rule type. Instead of listing every page where a plugin should sit out, tick it once and name the few URLs where it is needed. It is switched off on every other front-end page, and the device filter works with it too. Existing rules keep working exactly as before as "Do not load on matching URLs". Admin, login, REST, AJAX, cron and WP-CLI requests are still never touched.
+- The admin warning about the must-use loader now also shows when the loader could not be updated to the current version, since an old loader does not know the new rule type.
 
 ### 1.1.1
 - Tested and confirmed compatible with WordPress 7.1.4.
@@ -103,6 +111,8 @@ Bug or idea? Open an issue, or email [hello@gunjanjaswal.me](mailto:hello@gunjan
 - Website: [gunjanjaswal.me](https://gunjanjaswal.me)
 - Email: [hello@gunjanjaswal.me](mailto:hello@gunjanjaswal.me)
 - Ko-fi: [ko-fi.com/gunjanjaswal](https://ko-fi.com/gunjanjaswal)
+- GitHub: [@gunjanjaswal](https://github.com/gunjanjaswal)
+- WordPress.org: [loadgate-forge](https://wordpress.org/plugins/loadgate-forge/)
 
 ## License
 

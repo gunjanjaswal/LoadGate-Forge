@@ -3,8 +3,9 @@
  * Plugin Name:       LoadGate Forge
  * Plugin URI:        https://github.com/gunjanjaswal/LoadGate-Forge
  * Description:       Stop selected plugins from loading on specific front-end URLs. Lighter pages, set from one screen, fully reversible, with admin and REST always left untouched.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.3
+ * Tested up to:      7.2
  * Requires PHP:      7.4
  * Author:            Gunjan Jaswal
  * Author URI:        https://gunjanjaswal.me
@@ -19,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LOADGATEFORGE_VERSION', '1.1.1' );
+define( 'LOADGATEFORGE_VERSION', '1.2.0' );
 define( 'LOADGATEFORGE_SELF', plugin_basename( __FILE__ ) );
 
 /**
@@ -140,14 +141,16 @@ function loadgateforge_admin_notice() {
 	if ( ! function_exists( 'WP_Filesystem' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 	}
-	if ( WP_Filesystem() && $wp_filesystem->exists( loadgateforge_mu_target() ) ) {
+	// An outdated loader would not understand newer rule types, so flag it too.
+	if ( WP_Filesystem() && $wp_filesystem->exists( loadgateforge_mu_target() )
+		&& LOADGATEFORGE_VERSION === get_option( 'loadgateforge_mu_version' ) ) {
 		return;
 	}
 
 	echo '<div class="notice notice-warning"><p>';
 	printf(
 		/* translators: %s: path to the mu-plugins directory. */
-		esc_html__( 'LoadGate Forge could not install its loader into %s. Make that folder writable and reactivate the plugin, otherwise rules will not take effect.', 'loadgate-forge' ),
+		esc_html__( 'LoadGate Forge could not install or update its loader in %s. Make that folder writable and reactivate the plugin, otherwise rules will not take effect.', 'loadgate-forge' ),
 		'<code>' . esc_html( loadgateforge_mu_dir() ) . '</code>'
 	);
 	echo '</p></div>';
@@ -243,6 +246,11 @@ function loadgateforge_handle_save() {
 			}
 		}
 
+		$mode = 'exclude';
+		if ( isset( $_POST['rule_mode'][ $i ] ) && 'only' === sanitize_key( wp_unslash( $_POST['rule_mode'][ $i ] ) ) ) {
+			$mode = 'only';
+		}
+
 		$plugins = array();
 		if ( isset( $_POST['rule_plugins'][ $i ] ) && is_array( $_POST['rule_plugins'][ $i ] ) ) {
 			$selected = array_map( 'sanitize_text_field', wp_unslash( $_POST['rule_plugins'][ $i ] ) );
@@ -261,6 +269,7 @@ function loadgateforge_handle_save() {
 			'path'    => $path,
 			'match'   => $match,
 			'device'  => $device,
+			'mode'    => $mode,
 			'plugins' => $plugins,
 		);
 	}
@@ -284,16 +293,29 @@ add_action( 'admin_post_loadgateforge_save', 'loadgateforge_handle_save' );
  * Render one rule block.
  *
  * @param int                   $index      Row index.
- * @param array                 $rule       Rule data (path, match, plugins).
+ * @param array                 $rule       Rule data (path, match, device, mode, plugins).
  * @param array<string,string>  $candidates Available plugins.
  */
 function loadgateforge_render_rule( $index, $rule, $candidates ) {
 	$path    = isset( $rule['path'] ) ? $rule['path'] : '';
 	$match   = isset( $rule['match'] ) ? $rule['match'] : 'contains';
 	$device  = isset( $rule['device'] ) ? $rule['device'] : 'any';
+	$mode    = ( isset( $rule['mode'] ) && 'only' === $rule['mode'] ) ? 'only' : 'exclude';
 	$plugins = isset( $rule['plugins'] ) ? (array) $rule['plugins'] : array();
 	?>
 	<div class="loadgateforge-rule" style="background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:16px;margin:0 0 16px;max-width:760px;">
+		<p>
+			<label>
+				<strong><?php esc_html_e( 'Rule type', 'loadgate-forge' ); ?></strong>
+				<select name="rule_mode[<?php echo esc_attr( $index ); ?>]">
+					<option value="exclude" <?php selected( $mode, 'exclude' ); ?>><?php esc_html_e( 'Do not load on matching URLs', 'loadgate-forge' ); ?></option>
+					<option value="only" <?php selected( $mode, 'only' ); ?>><?php esc_html_e( 'Load only on matching URLs', 'loadgate-forge' ); ?></option>
+				</select>
+			</label>
+		</p>
+		<p class="description" style="color:#b32d2e;">
+			<?php esc_html_e( 'Careful with "Load only": the plugins you tick are switched off on every other front-end URL. A typo in the path, or the wrong device, removes them from almost the whole site. Open a few pages after saving to check.', 'loadgate-forge' ); ?>
+		</p>
 		<p>
 			<label>
 				<strong><?php esc_html_e( 'On URLs where the path', 'loadgate-forge' ); ?></strong>
@@ -315,7 +337,7 @@ function loadgateforge_render_rule( $index, $rule, $candidates ) {
 				</select>
 			</label>
 		</p>
-		<p><strong><?php esc_html_e( 'do not load these plugins:', 'loadgate-forge' ); ?></strong></p>
+		<p><strong><?php esc_html_e( 'apply the rule to these plugins:', 'loadgate-forge' ); ?></strong></p>
 		<div style="columns:2;max-width:720px;">
 			<?php foreach ( $candidates as $file => $name ) : ?>
 				<label style="display:block;margin:0 0 6px;">
@@ -356,7 +378,7 @@ function loadgateforge_render_page() {
 		<?php endif; ?>
 
 		<p class="description" style="max-width:760px;">
-			<?php esc_html_e( 'Pick plugins that should not load on certain front-end URLs. Matching runs before WordPress loads plugins, so it only sees the URL, not the page template. Admin, login, REST and cron requests are never affected, and nothing here is permanent.', 'loadgate-forge' ); ?>
+			<?php esc_html_e( 'Pick plugins that should not load on certain front-end URLs, or that should load only on certain URLs. Matching runs before WordPress loads plugins, so it only sees the URL, not the page template. Admin, login, REST and cron requests are never affected, and nothing here is permanent.', 'loadgate-forge' ); ?>
 		</p>
 
 		<?php if ( empty( $candidates ) ) : ?>

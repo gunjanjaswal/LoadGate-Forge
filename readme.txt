@@ -5,7 +5,7 @@ Tags: performance, plugins, conditional, optimization, speed
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ LoadGate Forge lets you say "do not load this plugin on these URLs" and takes it
 
 * Pick a URL path and the plugins that should sit out on it.
 * Match by "contains", "starts with", or an exact path.
+* Flip a rule to "Load only on matching URLs" when a plugin is needed on just a few pages, such as a form plugin that only the contact page uses.
 * A master switch turns every rule off in one click.
 * Nothing is deleted and nothing is permanent. Clear a rule and the plugin loads normally again.
 
@@ -52,6 +53,10 @@ No. Rules never apply to admin, login, REST or cron requests. Even a rule that m
 
 Its code simply does not load for that request, as if it were deactivated, but only there. On every other URL it runs as usual. Remove the rule and it loads everywhere again.
 
+= How do "Load only" rules work? =
+
+A "Load only on matching URLs" rule keeps the ticked plugins on the URLs (and device) it matches and switches them off on every other front-end page view. If a plugin has several "Load only" rules, it loads wherever any one of them matches. A "Do not load" rule for the same plugin still wins, so you can say "only under /shop/, but not on /shop/cart/". Be careful: a typo in the path takes the plugin off almost the whole site. Admin, login, REST, AJAX, cron and WP-CLI requests are never affected.
+
 = Why URL paths instead of "this page" or "posts in this category"? =
 
 The choice of which plugins to load happens very early, before WordPress has worked out which page you asked for. At that point the request URL is all there is to go on, so rules match the URL.
@@ -69,6 +74,10 @@ Not yet. This first version targets single-site installs.
 1. The LoadGate Forge settings screen: a rule choosing which plugins to skip on a URL, plus the master switch.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: "Load only on matching URLs" rule type. Instead of listing every page where a plugin should sit out, tick it once and name the few URLs where it is needed. It is switched off on every other front-end page, and the device filter works with it too. Existing rules keep working exactly as before as "Do not load on matching URLs". Admin, login, REST, AJAX, cron and WP-CLI requests are still never touched.
+* The admin warning about the must-use loader now also shows when the loader could not be updated to the current version, since an old loader does not know the new rule type.
 
 = 1.1.1 =
 * Tested and confirmed compatible with WordPress 7.1.4.

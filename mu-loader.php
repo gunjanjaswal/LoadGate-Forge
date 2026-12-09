@@ -7,7 +7,7 @@
  * for the current front-end request. Do not edit by hand; the plugin overwrites
  * it on update. Deactivating LoadGate Forge removes it.
  *
- * LoadGateForge-MU-Version: 1.1.0
+ * LoadGateForge-MU-Version: 1.2.0
  *
  * @package LoadGateForge
  */
@@ -95,35 +95,52 @@ if ( ! function_exists( 'loadgateforge_mu_filter_active_plugins' ) ) {
 		$is_mobile = loadgateforge_mu_is_mobile();
 
 		$disable = array();
+		// "Load only" rules: plugin file => whether any of its rules matched.
+		$only = array();
 		foreach ( $rules as $rule ) {
 			if ( empty( $rule['path'] ) || empty( $rule['plugins'] ) || ! is_array( $rule['plugins'] ) ) {
 				continue;
 			}
 
-			// Device gate: skip the rule when it is aimed at the other device.
+			$mode = ( isset( $rule['mode'] ) && 'only' === $rule['mode'] ) ? 'only' : 'exclude';
+
+			// Device gate: a rule aimed at the other device does not match.
 			$device = isset( $rule['device'] ) ? $rule['device'] : 'any';
+			$hit    = true;
 			if ( 'mobile' === $device && ! $is_mobile ) {
-				continue;
+				$hit = false;
 			}
 			if ( 'desktop' === $device && $is_mobile ) {
-				continue;
-			}
-
-			$needle = $rule['path'];
-			$match  = isset( $rule['match'] ) ? $rule['match'] : 'contains';
-
-			if ( 'exact' === $match ) {
-				$hit = ( rtrim( $path, '/' ) === rtrim( $needle, '/' ) );
-			} elseif ( 'prefix' === $match ) {
-				$hit = ( 0 === strpos( $path, $needle ) );
-			} else {
-				$hit = ( false !== strpos( $path, $needle ) );
+				$hit = false;
 			}
 
 			if ( $hit ) {
-				foreach ( $rule['plugins'] as $plugin_file ) {
+				$needle = $rule['path'];
+				$match  = isset( $rule['match'] ) ? $rule['match'] : 'contains';
+
+				if ( 'exact' === $match ) {
+					$hit = ( rtrim( $path, '/' ) === rtrim( $needle, '/' ) );
+				} elseif ( 'prefix' === $match ) {
+					$hit = ( 0 === strpos( $path, $needle ) );
+				} else {
+					$hit = ( false !== strpos( $path, $needle ) );
+				}
+			}
+
+			foreach ( $rule['plugins'] as $plugin_file ) {
+				if ( 'only' === $mode ) {
+					$only[ $plugin_file ] = ! empty( $only[ $plugin_file ] ) || $hit;
+				} elseif ( $hit ) {
 					$disable[ $plugin_file ] = true;
 				}
+			}
+		}
+
+		// A plugin with "load only" rules sits out unless one of them matched.
+		// Exclude rules still win, so a matching exclude rule drops it anyway.
+		foreach ( $only as $plugin_file => $matched ) {
+			if ( ! $matched ) {
+				$disable[ $plugin_file ] = true;
 			}
 		}
 
