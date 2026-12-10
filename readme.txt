@@ -5,7 +5,7 @@ Tags: performance, plugins, conditional, optimization, speed
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,9 @@ Not yet. This first version targets single-site installs.
 1. The LoadGate Forge settings screen: a rule choosing which plugins to skip on a URL, plus the master switch.
 
 == Changelog ==
+
+= 1.2.2 =
+* Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
 
 = 1.2.1 =
 * Security: the loader now reliably leaves admin, login and REST requests alone, however the URL is written.

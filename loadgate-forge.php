@@ -3,9 +3,8 @@
  * Plugin Name:       LoadGate Forge
  * Plugin URI:        https://github.com/gunjanjaswal/LoadGate-Forge
  * Description:       Stop selected plugins from loading on specific front-end URLs. Lighter pages, set from one screen, fully reversible, with admin and REST always left untouched.
- * Version:           1.2.1
+ * Version:           1.2.2
  * Requires at least: 6.3
- * Tested up to:      7.2
  * Requires PHP:      7.4
  * Author:            Gunjan Jaswal
  * Author URI:        https://gunjanjaswal.me
@@ -20,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LOADGATEFORGE_VERSION', '1.2.1' );
+define( 'LOADGATEFORGE_VERSION', '1.2.2' );
 define( 'LOADGATEFORGE_SELF', plugin_basename( __FILE__ ) );
 
 /**

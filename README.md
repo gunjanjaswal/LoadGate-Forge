@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/PHP-7.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 7.4+">
   <img src="https://img.shields.io/badge/Tested%20up%20to-7.2-21759B?logo=wordpress&logoColor=white" alt="Tested up to 7.2">
   <img src="https://img.shields.io/badge/License-GPLv2%2B-3DA639?logo=gnu&logoColor=white" alt="License GPLv2+">
-  <img src="https://img.shields.io/badge/version-1.2.1-brightgreen" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/version-1.2.2-brightgreen" alt="Version 1.2.0">
   <img src="https://img.shields.io/badge/admin-never%20touched-blue" alt="Admin never touched">
 </p>
 
@@ -84,6 +84,9 @@ Either way, activation installs the loader into `wp-content/mu-plugins/`. Then o
 ![The LoadGate Forge settings screen with a rule and the master switch](.wordpress-org/screenshot-1.png)
 
 ## Changelog
+
+### 1.2.2
+- Moved the "Tested up to" value out of the main plugin file. It now lives only in readme.txt, as WordPress.org requires. No feature changes.
 
 ### 1.2.1
 - Security: the loader now reliably leaves admin, login and REST requests alone, however the URL is written.

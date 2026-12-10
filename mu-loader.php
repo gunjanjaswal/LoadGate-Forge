@@ -7,7 +7,7 @@
  * for the current front-end request. Do not edit by hand; the plugin overwrites
  * it on update. Deactivating LoadGate Forge removes it.
  *
- * LoadGateForge-MU-Version: 1.2.1
+ * LoadGateForge-MU-Version: 1.2.2
  *
  * @package LoadGateForge
  */
