@@ -7,7 +7,7 @@
  * for the current front-end request. Do not edit by hand; the plugin overwrites
  * it on update. Deactivating LoadGate Forge removes it.
  *
- * LoadGateForge-MU-Version: 1.2.0
+ * LoadGateForge-MU-Version: 1.2.1
  *
  * @package LoadGateForge
  */
@@ -59,6 +59,13 @@ if ( ! function_exists( 'loadgateforge_mu_filter_active_plugins' ) ) {
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
 			return $plugins;
 		}
+		if ( defined( 'WP_ADMIN' ) && WP_ADMIN ) {
+			return $plugins;
+		}
+		// REST can also be reached through ?rest_route= on any URL.
+		if ( isset( $_GET['rest_route'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only.
+			return $plugins;
+		}
 
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
 		if ( 'GET' !== $method ) {
@@ -70,11 +77,17 @@ if ( ! function_exists( 'loadgateforge_mu_filter_active_plugins' ) ) {
 			return $plugins;
 		}
 
-		// Never run for admin, login, REST or cron endpoints.
-		if ( false !== strpos( $uri, '/wp-admin/' )
-			|| false !== strpos( $uri, 'wp-login.php' )
-			|| false !== strpos( $uri, '/wp-json/' )
-			|| false !== strpos( $uri, 'wp-cron.php' ) ) {
+		// Never run for admin, login, REST or cron endpoints. Check the decoded,
+		// lowercased URI so encoded or mixed-case spellings are caught too.
+		$check       = strtolower( rawurldecode( wp_unslash( $_SERVER['REQUEST_URI'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only compared, never output.
+		$rest_prefix = function_exists( 'rest_get_url_prefix' ) ? strtolower( rest_get_url_prefix() ) : 'wp-json';
+		$check_path  = wp_parse_url( $check, PHP_URL_PATH );
+		$check_path  = is_string( $check_path ) ? $check_path . '/' : $check;
+		if ( false !== strpos( $check, '/wp-admin/' )
+			|| false !== strpos( $check, 'wp-login.php' )
+			|| false !== strpos( $check, '/' . $rest_prefix . '/' )
+			|| false !== strpos( $check_path, '/' . $rest_prefix . '/' )
+			|| false !== strpos( $check, 'wp-cron.php' ) ) {
 			return $plugins;
 		}
 
